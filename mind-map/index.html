@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>3D Spiderweb Mind Map · Portfolio Demo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #111114;
+      --panel: #191a20;
+      --ink: #f3f1ed;
+      --quiet: #aaa9b4;
+      --line: #353543;
+      --gold: #ffd381;
+      --blue: #80b5ff;
+      --orange: #ffa080;
+      --green: #74dfb8;
+      --violet: #c2a2ff;
+      --rose: #f997ba;
+      --olive: #d6cf83;
+      font: 100%/1.5 system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { display: grid; grid-template-rows: auto 1fr; min-height: 100svh; margin: 0; background: var(--background); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button, select, input, textarea {
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      background: var(--panel);
+      color: var(--ink);
+    }
+    button { cursor: pointer; padding: .46rem .72rem; }
+    button:hover:enabled { border-color: var(--quiet); }
+    button:disabled { opacity: .45; cursor: default; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    input:not([type="range"]), textarea, select { padding: .48rem .65rem; width: 100%; }
+    input[type="range"] { accent-color: var(--gold); width: 8rem; max-width: 100%; }
+    textarea { resize: vertical; min-height: 6rem; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.24rem, 4vw, 1.65rem); letter-spacing: -.035em; }
+    h2 { font-size: 1.35rem; letter-spacing: -.02em; overflow-wrap: anywhere; }
+    h3 { font-size: .86rem; font-weight: 600; color: var(--quiet); }
+    label { display: grid; gap: .3rem; }
+    [hidden] { display: none !important; }
+    .toolbar, .toolbar-actions, .view-controls, .dialog-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+    .toolbar { justify-content: space-between; padding: 1.25rem clamp(1rem, 4vw, 3rem); border-bottom: 1px solid var(--line); }
+    .toolbar-actions { font-size: .9rem; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem); }
+    .scene { display: grid; align-content: start; gap: .6rem; min-width: 0; padding: .8rem clamp(.7rem, 2.5vw, 2rem) 1.2rem; }
+    .view-controls { justify-content: space-between; font-size: .86rem; color: var(--quiet); }
+    .view-controls label { display: flex; align-items: center; gap: .45rem; }
+    .canvas { display: block; width: 100%; height: clamp(340px, 72vh, 760px); cursor: grab; touch-action: none; }
+    .canvas:active { cursor: grabbing; }
+    .inspector { display: grid; align-content: start; gap: 1.15rem; min-width: 0; padding: 1.25rem; border-left: 1px solid var(--line); background: var(--panel); }
+    .selected, .relations, .editor { display: grid; gap: .65rem; }
+    .note, .status, .keys { color: var(--quiet); overflow-wrap: anywhere; }
+    .note { white-space: pre-wrap; }
+    .status, .keys { font-size: .86rem; }
+    .editor button { text-align: left; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .35rem; }
+    kbd { color: var(--quiet); font: .78rem/1.4 ui-monospace, monospace; white-space: nowrap; }
+    .primary { background: var(--gold); color: #201608; border-color: var(--gold); font-weight: 650; }
+    .primary kbd { color: inherit; }
+    .relations ul { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+    .relations button { font-size: .86rem; text-align: left; overflow-wrap: anywhere; }
+    dialog { width: min(calc(100% - 2rem), 29rem); border: 1px solid var(--line); border-radius: .8rem; background: var(--panel); color: var(--ink); padding: 1.35rem; }
+    dialog::backdrop { background: #09090bc9; }
+    dialog form { display: grid; gap: 1rem; }
+    .dialog-actions { justify-content: end; }
+    @media (max-width: 760px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .inspector { border-left: 0; border-top: 1px solid var(--line); }
+      .canvas { height: clamp(305px, 58vh, 520px); }
+    }
+  .demo-files {display:grid;gap:.35rem}.demo-files .toolbar-actions {justify-content:flex-end}.demo-hint {font-size:.85rem;color:var(--quiet)}@media(max-width:760px){.demo-files .toolbar-actions {justify-content:flex-start}}</style>
+</head>
+<body>
+  <header class="toolbar">
+    <h1>3D Spiderweb Mind Map</h1>
+    <div class="demo-files"><div class="toolbar-actions" aria-label="Map files">
+      <button id="undo" type="button" disabled>Undo <kbd>Ctrl+Z</kbd></button>
+      <button id="blank" type="button">New map</button>
+      <button id="open" type="button">Import JSON</button>
+      <button id="backup" type="button">Export JSON</button>
+      <input id="file" type="file" accept="application/json,.json" hidden>
+    </div><p class="demo-hint">Export a copy to keep your work. Refreshing the page resets the demo.</p></div>
+  </header>
+  <main class="workspace">
+    <section class="scene" aria-label="Mind map">
+      <div class="view-controls">
+        <p>Drag to orbit in any direction · Click an idea to trace its links</p>
+        <label>Orbit <input id="orbit" aria-label="Horizontal orbit" type="range" min="-180" max="180" value="0"></label>
+        <label>Tilt <input id="angle" type="range" min="-180" max="180" value="14"></label>
+        <button type="button" id="front">Front view</button>
+      </div>
+      <canvas class="canvas" role="img" aria-label="3D spiderweb mind map. The topic menu offers keyboard navigation."></canvas>
+      <p class="status" id="status" role="status"></p>
+    </section>
+    <aside class="inspector" aria-label="Topic editor">
+      <label>Jump to topic <select id="topic"></select></label>
+      <div class="selected">
+        <h2 id="selection">Project</h2>
+        <p class="note" id="note"></p>
+      </div>
+      <div class="editor">
+        <button class="primary" id="child" type="button" aria-keyshortcuts="Alt+Enter"><span>Add topic</span><kbd>Alt+Enter</kbd></button>
+        <button id="related" type="button" aria-keyshortcuts="Alt+Shift+Enter">Add related idea <kbd>Alt+Shift+Enter</kbd></button>
+        <button id="link" type="button" aria-keyshortcuts="Alt+L">Link existing topic <kbd>Alt+L</kbd></button>
+        <button id="edit" type="button"><span>Edit topic</span><kbd>F2</kbd></button>
+        <button id="unlink" type="button">Remove connection <kbd>Alt+U</kbd></button>
+        <button id="remove" type="button">Delete branch <kbd>Delete</kbd></button>
+      </div>
+      <section class="relations" id="children" hidden><h3>Subtopics</h3><ul></ul></section>
+      <section class="relations" id="links" hidden><h3>Related ideas</h3><ul></ul></section>
+    </aside>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <form id="editor-form">
+      <h2 id="dialog-title"></h2>
+      <label id="name-row">Title <input name="title" required maxlength="80"></label>
+      <label id="note-row">Notes <textarea name="note" maxlength="2400"></textarea></label>
+      <label id="icon-row" hidden>Branch icon <select name="icon"></select></label>
+      <label id="target-row" hidden>Topic <select name="target"></select></label>
+      <div class="dialog-actions">
+        <button id="cancel" type="button">Cancel</button>
+        <button class="primary" type="submit" id="commit">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+(() => {
+  'use strict'
+  const $ = id => document.getElementById(id)
+  const root = document.body
+  const canvas = document.querySelector('canvas')
+  const ctx = canvas.getContext('2d')
+  const topic = $('topic')
+  const angle = $('angle')
+  const status = $('status')
+  const dialog = $('dialog')
+  const form = $('editor-form')
+  const titleField = form.elements.title
+  const noteField = form.elements.note
+  const targetField = form.elements.target
+  const maxNodes = 250
+  const radians = Math.PI / 180
+  const fullTurn = Math.PI * 2
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const colors = { ink: '--ink', paper: '--background', silk: '--quiet', hub: '--gold' }
+  const icons = {
+    People: 'M8 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 1 0 0 7 M2 21v-2q0-5 6-5t6 5v2 M16 5q6 1 3 7 M17 15q5 0 5 6',
+    Search: 'M10 16a6 6 0 1 0 0-12 6 6 0 1 0 0 12 M15 15l6 6',
+    Pencil: 'M4 20l1-6L17 2l5 5L10 19z M14 5l5 5',
+    Page: 'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6',
+    Rocket: 'M8 14Q10 4 21 3q-1 11-11 14z M8 12l-5 1 3-5 5-1 M13 16l-1 5 5-3 1-5 M7 17l-3 4 M15 9h1',
+    Chart: 'M3 3v18h19 M7 17v-5 M12 17V8 M17 17V5',
+    Star: 'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
+    Music: 'M9 17V6l11-3v12 M9 17a3 3 0 1 1-3-3h3 M20 15a3 3 0 1 1-3-3h3',
+    Chat: 'M3 4h18v13H9l-6 5z M7 9h10 M7 12h6',
+    Idea: 'M9 17q0-2-2-4a6 6 0 1 1 10 0q-2 2-2 4z M9 20h6 M11 23h2'
+  }
+  const defaultIcons = { audience:'People', research:'Search', design:'Pencil', content:'Page', launch:'Rocket', metrics:'Chart' }
+  form.elements.icon.replaceChildren(...Object.keys(icons).map(name => new Option(name, name)))
+
+  const sample = {
+  "version": 1,
+  "nodes": [
+    {
+      "id": "hub",
+      "title": "Project",
+      "note": "Plan the work from audience research through launch and measurement.",
+      "parentId": null
+    },
+    {
+      "id": "audience",
+      "title": "Audience",
+      "note": "Identify whose problem the project solves.",
+      "parentId": "hub"
+    },
+    {
+      "id": "personas",
+      "title": "Personas",
+      "note": "Describe who will use the project and what they need.",
+      "parentId": "audience"
+    },
+    {
+      "id": "pain",
+      "title": "Pain points",
+      "note": "Rank what people struggle with by frequency and impact.",
+      "parentId": "audience"
+    },
+    {
+      "id": "research",
+      "title": "Research",
+      "note": "Test the assumptions that would be costly to get wrong.",
+      "parentId": "hub"
+    },
+    {
+      "id": "interviews",
+      "title": "Interviews",
+      "note": "Ask people to describe the last time they ran into the problem.",
+      "parentId": "research"
+    },
+    {
+      "id": "signals",
+      "title": "Evidence",
+      "note": "Capture recurring patterns and evidence that challenges them.",
+      "parentId": "research"
+    },
+    {
+      "id": "design",
+      "title": "Design",
+      "note": "Turn the strongest evidence into a testable experience.",
+      "parentId": "hub"
+    },
+    {
+      "id": "prototype",
+      "title": "Prototype",
+      "note": "Build the smallest version that tests the core experience.",
+      "parentId": "design"
+    },
+    {
+      "id": "usability",
+      "title": "Usability",
+      "note": "Watch people try the core task and note where they get stuck.",
+      "parentId": "design"
+    },
+    {
+      "id": "content",
+      "title": "Content",
+      "note": "Explain the project in language the audience already uses.",
+      "parentId": "hub"
+    },
+    {
+      "id": "story",
+      "title": "Key message",
+      "note": "Write one sentence that names the problem and the benefit.",
+      "parentId": "content"
+    },
+    {
+      "id": "assets",
+      "title": "Assets",
+      "note": "List the photos, copy, or demos needed to communicate the idea.",
+      "parentId": "content"
+    },
+    {
+      "id": "launch",
+      "title": "Launch",
+      "note": "Get the project in front of the right people.",
+      "parentId": "hub"
+    },
+    {
+      "id": "channels",
+      "title": "Channels",
+      "note": "Pick channels based on where the audience already spends time.",
+      "parentId": "launch"
+    },
+    {
+      "id": "rollout",
+      "title": "Rollout",
+      "note": "Start with a small group and decide when to expand.",
+      "parentId": "launch"
+    },
+    {
+      "id": "metrics",
+      "title": "Metrics",
+      "note": "Decide what success looks like and how you’ll measure it.",
+      "parentId": "hub"
+    },
+    {
+      "id": "targets",
+      "title": "Success criteria",
+      "note": "Choose one outcome and define its target before launch.",
+      "parentId": "metrics"
+    },
+    {
+      "id": "feedback",
+      "title": "Feedback",
+      "note": "Compare results with the target and decide what to change.",
+      "parentId": "metrics"
+    }
+  ],
+  "links": [
+    {
+      "a": "audience",
+      "b": "research"
+    },
+    {
+      "a": "audience",
+      "b": "content"
+    },
+    {
+      "a": "research",
+      "b": "design"
+    },
+    {
+      "a": "research",
+      "b": "metrics"
+    },
+    {
+      "a": "design",
+      "b": "content"
+    },
+    {
+      "a": "content",
+      "b": "launch"
+    },
+    {
+      "a": "launch",
+      "b": "metrics"
+    },
+    {
+      "a": "personas",
+      "b": "channels"
+    },
+    {
+      "a": "pain",
+      "b": "interviews"
+    },
+    {
+      "a": "pain",
+      "b": "story"
+    },
+    {
+      "a": "signals",
+      "b": "targets"
+    },
+    {
+      "a": "prototype",
+      "b": "assets"
+    },
+    {
+      "a": "usability",
+      "b": "feedback"
+    },
+    {
+      "a": "rollout",
+      "b": "targets"
+    }
+  ]
+}
+  let data = structuredClone(sample)
+  let nodes = new Map()
+  let hub
+  let strands = []
+  let mesh = []
+  let modelBounds = []
+  let selected
+  let tilt = 14
+  let yaw = 0
+  let view = []
+  let drag
+  let frame
+  let focusedAt
+  let modalAction
+  let opener
+  const history = []
+  let baseline
+  function syncButtons() {
+    $('undo').disabled = !history.length
+  }
+
+  function adopt(snapshot, id) {
+    data = validate(snapshot)
+    baseline = JSON.stringify(data)
+    rebuild(id)
+  }
+
+  function validate(candidate) {
+    const valid = condition => {
+      if (!condition) throw new Error('The file does not contain a valid Spiderweb Mind Map.')
+    }
+    valid(candidate?.version === 1 && Array.isArray(candidate.nodes) && Array.isArray(candidate.links))
+    valid(candidate.nodes.length > 0 && candidate.nodes.length <= maxNodes)
+    const indexed = new Map()
+    const cleanNodes = candidate.nodes.map(node => {
+      valid(node && typeof node.id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(node.id) && !indexed.has(node.id))
+      valid(typeof node.title === 'string' && node.title.trim().length > 0 && node.title.length <= 80)
+      valid(typeof node.note === 'string' && node.note.length <= 2400)
+      valid(node.id === 'hub' ? node.parentId === null : typeof node.parentId === 'string')
+      const clean = { id: node.id, title: node.title.trim(), note: node.note, parentId: node.parentId }
+      if (node.parentId === 'hub') {
+        const fallback = Object.hasOwn(defaultIcons, node.id) ? defaultIcons[node.id] : 'Idea'
+        clean.icon = typeof node.icon === 'string' && Object.hasOwn(icons, node.icon) ? node.icon : fallback
+        if (Number.isInteger(node.hue) && node.hue >= 0 && node.hue < 360) clean.hue = node.hue
+      }
+      indexed.set(clean.id, clean)
+      return clean
+    })
+    valid(indexed.has('hub'))
+    const hues = new Set()
+    cleanNodes.filter(node => node.parentId === 'hub').forEach((node, index) => {
+      let hue = node.hue ?? [203, 21, 154, 267, 338, 64][index] ?? Math.round(index * 137.5) % 360
+      while (hues.has(hue)) hue = (hue + 137) % 360
+      node.hue = hue
+      hues.add(hue)
+    })
+    for (const node of cleanNodes) {
+      let current = node
+      let hops = 0
+      while (current.id !== 'hub') {
+        current = indexed.get(current.parentId)
+        valid(current && ++hops < cleanNodes.length)
+      }
+    }
+    const pairs = new Set()
+    const cleanLinks = candidate.links.map(link => {
+      valid(link && indexed.has(link.a) && indexed.has(link.b) && link.a !== link.b)
+      valid(link.a !== 'hub' && link.b !== 'hub')
+      valid(indexed.get(link.a).parentId !== link.b && indexed.get(link.b).parentId !== link.a)
+      const pair = [link.a, link.b].sort().join(':')
+      valid(!pairs.has(pair))
+      pairs.add(pair)
+      return { a: link.a, b: link.b }
+    })
+    return { version: 1, nodes: cleanNodes, links: cleanLinks }
+  }
+
+  function updateMap(nextSelection, undoEntry) {
+    const previous = baseline
+    const oldId = selected.id
+    if (!undoEntry) {
+      history.push({ snapshot: previous, selected: oldId })
+      if (history.length > 50) history.shift()
+    }
+    data = validate(data)
+    baseline = JSON.stringify(data)
+    rebuild(nextSelection)
+    syncButtons()
+  }
+
+  function rebuild(selectedId) {
+    nodes = new Map(data.nodes.map(record => [record.id, { ...record, label: record.title, children: [] }]))
+    hub = nodes.get('hub')
+    hub.point = { x: 0, y: 0, z: 0 }
+    for (const node of nodes.values()) {
+      if (node.parentId) nodes.get(node.parentId).children.push(node)
+    }
+    strands = []
+    mesh = []
+    const angles = [-104, -42, 15, 76, 142, 196]
+    const elevations = [.38, -.45, .44, -.34, .29, -.51]
+    const numBranches = hub.children.length
+    const spacing = fullTurn / Math.max(3, numBranches)
+    const sector = Math.min(.68, spacing * .78)
+    const opts = []
+
+    function position(node, index, bearing, span, level, inheritedDepth, branchIndex) {
+      const layer = 1 - 0.73 ** (level - 1)
+      const radius = level === 1 ? .85 + .035 * (branchIndex % 3) : 1.01 + .79 * layer + (index % 2) * .06
+      const z = level === 1 ? inheritedDepth : inheritedDepth * .83 + (index % 2 ? .18 : -.18)
+      node.angle = bearing
+      node.radius = radius
+      node.point = polar(bearing, radius, z)
+      node.group = 'branch-' + hub.children[branchIndex].id
+      node.hue = hub.children[branchIndex].hue
+      node.parent = level === 1 ? undefined : node.parentId
+      const from = nodes.get(node.parentId)
+      strands.push({ from, to: node, kind: level === 1 ? 'spoke' : 'branch' })
+      opts.push(new Option(' '.repeat(Math.min(level - 1, 7)) + node.label, node.id))
+      const portion = span / Math.max(1, node.children.length)
+      node.children.forEach((child, childIndex) => {
+        const offset = (childIndex - (node.children.length - 1) / 2) * portion
+        position(child, childIndex, bearing + offset, Math.max(.06, portion * .85), level + 1, z, branchIndex)
+      })
+    }
+
+    hub.children.forEach((node, index) => {
+      const bearing = numBranches === 6 ? angles[index] * radians : -Math.PI * .55 + spacing * index
+      position(node, index, bearing, sector, 1, elevations[index % elevations.length], index)
+    })
+    for (const { a, b } of data.links) {
+      strands.push({ from: nodes.get(a), to: nodes.get(b), kind: 'relationship' })
+    }
+    for (const edge of strands) {
+      const a = edge.from.point
+      const b = edge.to.point
+      const distance = Math.hypot(a.x - b.x, a.y - b.y) || 1
+      const relationship = edge.kind === 'relationship'
+      edge.points = samplePath(t => {
+        const bend = Math.sin(Math.PI * t) * (relationship ? .17 : .045)
+        return {
+          x: mix(a.x, b.x, t) - bend * (b.y - a.y) / distance,
+          y: mix(a.y, b.y, t) + bend * (b.x - a.x) / distance,
+          z: mix(a.z, b.z, t) + bend * (relationship ? 1.2 : -1)
+        }
+      })
+    }
+    if (numBranches >= 3) {
+      mesh = [.37, .65, 1.11, 1.37].flatMap(radius => hub.children.map((node, index) => {
+        const next = hub.children[(index + 1) % numBranches]
+        const end = next.angle > node.angle ? next.angle : next.angle + fullTurn
+        return samplePath(t => {
+          const sag = Math.sin(Math.PI * t)
+          const spread = radius * mix(node.radius, next.radius, t) * (1 - .135 * sag)
+          const depth = (mix(node.point.z, next.point.z, t) * radius - .14 * sag) * .83
+          return polar(mix(node.angle, end, t), spread, depth)
+        })
+      }))
+    }
+    modelBounds = [...nodes.values()].map(node => node.point).concat(mesh.flat())
+    topic.replaceChildren(new Option(hub.label + ' (hub)', 'hub'), ...opts)
+    select(selectedId)
+  }
+
+  function neighbors(node) {
+    return strands.filter(edge => edge.from === node || edge.to === node)
+  }
+
+  function other(edge, node) {
+    return edge.from === node ? edge.to : edge.from
+  }
+
+  function showIdeas(section, ideas) {
+    const list = section.querySelector('ul')
+    list.replaceChildren(...ideas.map(idea => {
+      const item = document.createElement('li')
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = idea.label
+      button.addEventListener('click', () => {
+        select(idea.id, true)
+        topic.focus()
+      })
+      item.append(button)
+      return item
+    }))
+    section.hidden = !ideas.length
+  }
+
+  function possibleLinks(node) {
+    const linked = new Set(neighbors(node).map(edge => other(edge, node).id))
+    return [...nodes.values()].filter(target => target !== hub && target !== node && !linked.has(target.id))
+  }
+
+  function select(id, animate = false) {
+    selected = nodes.get(id) || hub
+    topic.value = selected.id
+    $('selection').textContent = selected.label
+    $('edit').querySelector('span').textContent = selected.parentId === 'hub' ? 'Edit topic and icon' : 'Edit topic'
+    $('note').textContent = selected.note
+    $('note').hidden = !selected.note
+    $('child').querySelector('span').textContent = selected === hub ? 'Add topic' : 'Add subtopic'
+    $('child').disabled = nodes.size >= maxNodes
+    $('related').disabled = selected === hub || nodes.size >= maxNodes
+    $('link').disabled = selected === hub || possibleLinks(selected).length === 0
+    $('remove').disabled = selected === hub
+    $('unlink').disabled = !neighbors(selected).some(edge => edge.kind === 'relationship')
+    showIdeas($('children'), selected.children)
+    showIdeas($('links'), neighbors(selected).filter(edge => edge.kind === 'relationship').map(edge => other(edge, selected)))
+    focusedAt = animate && !motion.matches ? performance.now() : undefined
+    redraw()
+  }
+
+  function openEditor(action, trigger) {
+    if (trigger?.disabled || dialog.open) return
+    opener = trigger
+    modalAction = action
+    const linking = action === 'link' || action === 'unlink'
+    const editing = action === 'edit'
+    const child = action === 'child'
+    const hasIcon = (editing && selected.parentId === 'hub') || (child && selected === hub) || (action === 'related' && selected.parentId === 'hub')
+    $('icon-row').hidden = !hasIcon
+    form.elements.icon.disabled = !hasIcon
+    form.elements.icon.value = editing && hasIcon ? selected.icon : 'Idea'
+    const labels = {
+      link: 'Link a topic to ' + selected.label,
+      unlink: 'Remove a connection from ' + selected.label,
+      edit: 'Edit topic',
+      child: selected === hub ? 'Add a topic' : 'Add a subtopic to ' + selected.label,
+      related: 'Add an idea related to ' + selected.label,
+      blank: 'Name your new map'
+    }
+    $('dialog-title').textContent = labels[action]
+    $('name-row').hidden = linking
+    $('note-row').hidden = linking
+    $('target-row').hidden = !linking
+    titleField.disabled = linking
+    noteField.disabled = linking
+    targetField.disabled = !linking
+    titleField.value = editing ? selected.label : ''
+    titleField.setCustomValidity('')
+    noteField.value = editing ? selected.note : ''
+    if (linking) {
+      const options = action === 'unlink' ? neighbors(selected).filter(edge => edge.kind === 'relationship').map(edge => other(edge, selected)) : possibleLinks(selected)
+      targetField.replaceChildren(...options.map(node => new Option(node.label, node.id)))
+    }
+    $('commit').textContent = action === 'unlink' ? 'Remove connection' : linking ? 'Link topic' : child || action === 'related' ? 'Add idea' : 'Save'
+    dialog.showModal()
+    if (linking) targetField.focus()
+    else {
+      titleField.focus()
+      if (editing) titleField.select()
+    }
+  }
+
+  function uniqueId() {
+    return 'idea-' + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2))
+  }
+
+  function exportMap() {
+    const filename = hub.label.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'spiderweb-map'
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = filename + '.json'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  for (const action of ['child', 'related', 'link', 'unlink', 'edit', 'blank']) {
+    $(action).addEventListener('click', () => openEditor(action, $(action)))
+  }
+  $('remove').addEventListener('click', () => {
+    if (selected === hub) return
+    const ids = new Set()
+    function collect(node) { ids.add(node.id); node.children.forEach(collect) }
+    collect(selected)
+    if (ids.size > 1 && !confirm('Delete “' + selected.label + '” and its ' + (ids.size - 1) + ' subtopics?')) return
+    data.nodes = data.nodes.filter(node => !ids.has(node.id))
+    data.links = data.links.filter(link => !ids.has(link.a) && !ids.has(link.b))
+    updateMap(selected.parentId)
+  })
+  $('undo').addEventListener('click', () => {
+    const entry = history.pop()
+    if (!entry) return
+    data = JSON.parse(entry.snapshot)
+    updateMap(entry.selected, entry)
+  })
+  $('open').addEventListener('click', () => $('file').click())
+  $('backup').addEventListener('click', exportMap)
+  $('cancel').addEventListener('click', () => dialog.close())
+  dialog.addEventListener('close', () => (opener?.disabled ? topic : opener)?.focus())
+  titleField.addEventListener('input', () => titleField.setCustomValidity(''))
+
+  form.addEventListener('submit', event => {
+    event.preventDefault()
+    const title = titleField.value.trim()
+    const note = noteField.value.trim()
+    const id = selected.id
+    if (!['link','unlink'].includes(modalAction) && !title) {
+      titleField.setCustomValidity('Enter a title.')
+      titleField.reportValidity()
+      return
+    }
+    let next = id
+    if (modalAction === 'edit') {
+      Object.assign(data.nodes.find(node => node.id === id), { title, note })
+    } else if (modalAction === 'blank') {
+      if (!confirm('Replace the map in this tab? Export it first if you want to keep a copy.')) return
+      data = { version: 1, nodes: [{ id: 'hub', title, note, parentId: null }], links: [] }
+      next = 'hub'
+    } else if (modalAction === 'unlink') {
+      const target = targetField.value
+      data.links = data.links.filter(link => !(link.a === id && link.b === target || link.b === id && link.a === target))
+    } else if (modalAction === 'link') {
+      if (!possibleLinks(selected).some(node => node.id === targetField.value)) return
+      data.links.push({ a: id, b: targetField.value })
+    } else {
+      next = uniqueId()
+      const related = modalAction === 'related'
+      data.nodes.push({ id: next, title, note, parentId: related ? selected.parentId : id })
+      if (related) data.links.push({ a: id, b: next })
+    }
+    if (!form.elements.icon.disabled) data.nodes.find(node => node.id === next).icon = form.elements.icon.value
+    updateMap(next)
+    dialog.close()
+  })
+
+  $('file').addEventListener('change', async event => {
+    const file = event.target.files[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      if (file.size > 5 * 1024 * 1024) throw new Error('Choose a JSON backup smaller than 5 MB.')
+      const imported = validate(JSON.parse(await file.text()))
+      if (!confirm('Open this map in place of the current map? Export the current map first to keep a copy.')) return
+      data = imported
+      updateMap('hub')
+      topic.focus()
+    } catch {
+      status.textContent = 'Could not open that file. Choose a Spiderweb Mind Map JSON backup under 5 MB.'
+    }
+  })
+
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.repeat || dialog.open) return
+    if (event.target.closest('input, textarea, [contenteditable]')) return
+    let action
+    if (event.ctrlKey || event.metaKey) {
+      if (!event.altKey && !event.shiftKey && event.code === 'KeyZ') action = 'undo'
+    } else if (event.altKey) {
+      if (event.code === 'Enter') action = event.shiftKey ? 'related' : 'child'
+      else if (!event.shiftKey) action = { KeyL: 'link', KeyU: 'unlink' }[event.code]
+    } else if (!event.shiftKey) action = { F2: 'edit', Delete: 'remove' }[event.code]
+    if (!action || $(action).disabled) return
+    event.preventDefault()
+    $(action).click()
+  })
+  topic.addEventListener('change', () => select(topic.value, true))
+  angle.addEventListener('input', () => {
+    tilt = Number(angle.value)
+    redraw()
+  })
+  $('orbit').addEventListener('input', () => { yaw = Number($('orbit').value) * radians; redraw() })
+  $('front').addEventListener('click', () => {
+    yaw = 0
+    tilt = 14
+    $('orbit').value = 0
+    angle.value = tilt
+    redraw()
+  })
+  function wrapDegrees(degrees) { return ((degrees + 180) % 360 + 360) % 360 - 180 }
+
+  function polar(bearing, distance, z) {
+    return { x: Math.cos(bearing) * distance, y: Math.sin(bearing) * distance, z }
+  }
+
+  function mix(a, b, fraction) {
+    return a + (b - a) * fraction
+  }
+
+  function samplePath(pointAt) {
+    return Array.from({ length: 25 }, (_, index) => pointAt(index / 24))
+  }
+
+  function circle(x, y, radius, color, opacity = 1) {
+    ctx.beginPath()
+    ctx.arc(x, y, radius, 0, fullTurn)
+    ctx.fillStyle = color
+    ctx.globalAlpha = opacity
+    ctx.fill()
+    ctx.globalAlpha = 1
+  }
+
+  function halo(x, y, radius, color, opacity) {
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, radius)
+    glow.addColorStop(0, color)
+    glow.addColorStop(1, 'transparent')
+    circle(x, y, radius, glow, opacity)
+  }
+
+  function thread(points, color, opacity, weight) {
+    ctx.beginPath()
+    ctx.moveTo(points[0].x, points[0].y)
+    for (const point of points.slice(1)) ctx.lineTo(point.x, point.y)
+    ctx.strokeStyle = color
+    ctx.globalAlpha = opacity
+    ctx.lineWidth = weight
+    ctx.stroke()
+    ctx.globalAlpha = 1
+  }
+
+  function draw(now) {
+    const { width, height } = canvas.getBoundingClientRect()
+    if (!width || !height) return
+    const density = Math.min(2, window.devicePixelRatio || 1)
+    const pixelsWide = Math.round(width * density)
+    const pixelsHigh = Math.round(height * density)
+    if (canvas.width !== pixelsWide || canvas.height !== pixelsHigh) {
+      canvas.width = pixelsWide
+      canvas.height = pixelsHigh
+    }
+    ctx.setTransform(density, 0, 0, density, 0, 0)
+    ctx.clearRect(0, 0, width, height)
+
+    const palette = Object.fromEntries(Object.entries(colors).map(([key, swatch]) => [key, getComputedStyle(root).getPropertyValue(swatch).trim()]))
+    for (const branch of hub.children) palette[branch.group] = 'hsl(' + branch.hue + ' 82% 69%)'
+    const { ink, paper, silk } = palette
+    const center = { x: width / 2, y: height * .50 }
+    const sinYaw = Math.sin(yaw)
+    const cosYaw = Math.cos(yaw)
+    const sinTilt = Math.sin(tilt * radians)
+    const cosTilt = Math.cos(tilt * radians)
+    const active = selected !== hub
+    const activeEdges = new Set(active ? neighbors(selected) : [])
+    const connected = new Set([...activeEdges].map(edge => other(edge, selected).id))
+    const elapsed = focusedAt === undefined ? 1 : Math.max(0, Math.min(1, (now - focusedAt) / 280))
+    const light = .44 + .56 * (1 - (1 - elapsed) ** 3)
+    const accent = palette[selected.group || hub.id]
+    ctx.lineJoin = 'round'
+    ctx.lineCap = 'round'
+
+    function toCamera(point) {
+      const x = point.x * cosYaw + point.z * sinYaw
+      const z = point.z * cosYaw - point.x * sinYaw
+      const y = point.y
+      const depth = y * sinTilt + z * cosTilt
+      const perspective = 1 / (1 - .23 * depth)
+      return { x: x * perspective, y: (y * cosTilt - z * sinTilt) * perspective, depth, perspective }
+    }
+
+    const bounds = modelBounds.reduce((limit, point) => {
+      const projected = toCamera(point)
+      limit.x = Math.max(limit.x, Math.abs(projected.x))
+      limit.y = Math.max(limit.y, Math.abs(projected.y))
+      return limit
+    }, { x: 0, y: 0 })
+    const scaleX = Math.min(width * .343, height * .55, (width / 2 - 13) / bounds.x)
+    const scaleY = Math.min(width * .405, height * .323, (height / 2 - 13) / bounds.y)
+
+    function project(point) {
+      const projected = toCamera(point)
+      return { ...projected, x: center.x + projected.x * scaleX, y: center.y + projected.y * scaleY }
+    }
+
+    for (const segment of mesh) thread(segment.map(project), silk, active ? .20 : .30, .85)
+    for (const edge of strands) {
+      if (activeEdges.has(edge)) continue
+      const relationship = edge.kind === 'relationship'
+      const color = relationship ? silk : palette[edge.to.group]
+      const opacity = relationship ? (active ? .08 : .21) : (active ? .22 : .62)
+      thread(edge.points.map(project), color, opacity, relationship ? .8 : 1.1)
+    }
+    for (const edge of activeEdges) {
+      const relationship = edge.kind === 'relationship'
+      const projected = edge.points.map(project)
+      ctx.shadowColor = accent
+      ctx.shadowBlur = relationship ? 13 : 9
+      thread(projected, accent, light * (relationship ? 1 : .86), relationship ? 2.7 : 1.8)
+      ctx.shadowBlur = 0
+      if (relationship) thread(projected, paper, light * .41, .75)
+    }
+
+    view = [...nodes.values()].map(node => {
+      const point = project(node.point)
+      const chosen = node === selected && active
+      const linked = connected.has(node.id)
+      const radius = node === hub ? 22 : (node.parent ? 6.3 : 17) * point.perspective + (chosen ? 2 : 0)
+      return { ...point, node, chosen, linked, radius }
+    }).sort((a, b) => a.depth - b.depth)
+
+    for (const point of view) {
+      const { node, chosen, linked, x, y, radius } = point
+      const isHub = node === hub
+      const color = palette[node.group || hub.id]
+      const opacity = !active || isHub || chosen || linked ? 1 : .58
+      if (isHub || chosen || linked) halo(x, y, isHub ? 64 : radius + 22, color, isHub ? .68 : .65 * light)
+      ctx.save()
+      ctx.globalAlpha = opacity
+      if (isHub) {
+        ctx.beginPath()
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3 - Math.PI / 2
+          const px = x + radius * Math.cos(a)
+          const py = y + radius * Math.sin(a)
+          if (i === 0) ctx.moveTo(px, py)
+          else ctx.lineTo(px, py)
+        }
+        ctx.closePath()
+        const fill = ctx.createLinearGradient(x, y - radius, x, y + radius)
+        fill.addColorStop(0, '#fff6ce')
+        fill.addColorStop(1, '#edab50')
+        ctx.fillStyle = fill
+        ctx.shadowColor = color
+        ctx.shadowBlur = 14
+        ctx.fill()
+        ctx.strokeStyle = color
+        ctx.lineWidth = 1.8
+        ctx.stroke()
+      } else if (!node.parent) {
+        const vertices = []
+        for (const dz of [-1, 1]) for (const dy of [-1, 1]) for (const dx of [-1, 1]) {
+          const u = .866 * dx + .5 * dz
+          const v = -.5 * dx + .866 * dz
+          const wy = .94 * dy - .342 * v
+          const wz = .342 * dy + .94 * v
+          const rz = wz * cosYaw - u * sinYaw
+          vertices.push({ x: x + (u * cosYaw + wz * sinYaw) * radius * .68,
+            y: y + (wy * cosTilt - rz * sinTilt) * radius * .68, z: wy * sinTilt + rz * cosTilt })
+        }
+        const faces = [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]]
+          .map((ids, i) => ({ ids, shade: [48,62,77,50,54,67][i], depth: ids.reduce((sum, j) => sum + vertices[j].z, 0) }))
+          .sort((a,b) => a.depth - b.depth)
+        for (const face of faces) {
+          ctx.beginPath()
+          face.ids.forEach((id,i) => {
+            const p = vertices[id]
+            if (i === 0) ctx.moveTo(p.x,p.y)
+            else ctx.lineTo(p.x,p.y)
+          })
+          ctx.closePath()
+          ctx.fillStyle = 'hsl(' + node.hue + ' 74% ' + face.shade + '%)'
+          ctx.fill()
+          ctx.strokeStyle = color
+          ctx.lineWidth = .65
+          ctx.stroke()
+        }
+        ctx.translate(x, y)
+        ctx.scale(radius / 23, radius / 23)
+        ctx.translate(-12, -12)
+        ctx.strokeStyle = '#17202e'
+        ctx.lineWidth = 2.6
+        ctx.stroke(new Path2D(icons[node.icon] || icons.Idea))
+      } else {
+        const sphere = ctx.createRadialGradient(x-radius*.34,y-radius*.40,0,x,y,radius)
+        sphere.addColorStop(0, '#fffdf4')
+        sphere.addColorStop(.4, color)
+        sphere.addColorStop(1, 'hsl(' + node.hue + ' 57% 32%)')
+        circle(x,y,radius,sphere,opacity)
+      }
+      ctx.restore()
+    }
+
+    const fontSize = parseFloat(getComputedStyle(root).fontSize) || 14
+    ctx.font = '500 ' + fontSize + 'px ' + getComputedStyle(root).fontFamily
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    const placed = []
+    function labelPriority(point) {
+      if (point.chosen) return 4
+      if (point.node === hub) return 3
+      if (point.node.parent === selected.id) return 2
+      return point.linked ? 1 : 0
+    }
+    const labelOrder = view.filter(point => !point.node.parent || point.chosen || point.linked)
+      .sort((a, b) => labelPriority(b) - labelPriority(a))
+
+    for (const point of labelOrder) {
+      const { node, x, y, radius } = point
+      let label = node.label
+      const maxWidth = Math.min(width * .32, 192)
+      while (label.length > 1 && ctx.measureText(label).width > maxWidth) {
+        label = label.endsWith('…') ? label.slice(0, -2) + '…' : label.slice(0, -1) + '…'
+      }
+      const labelWidth = ctx.measureText(label).width
+      const horizontal = x < center.x ? -1 : 1
+      const vertical = y < center.y ? -1 : 1
+      const offsetX = labelWidth / 2 + radius + 7
+      const offsetY = fontSize / 2 + radius + 7
+      const candidates = node === hub ? [[0, 40], [0, -40], [offsetX + 5, 0], [-offsetX - 5, 0]] : [
+        [horizontal * offsetX, vertical * 4], [0, vertical * offsetY],
+        [0, -vertical * offsetY], [-horizontal * offsetX, 0],
+        [horizontal * offsetX * .64, vertical * offsetY * 1.10],
+        [-horizontal * offsetX * .64, vertical * offsetY],
+        [-horizontal * offsetX * .64, -vertical * offsetY],
+        [0, vertical * (offsetY + fontSize)], [0, -vertical * (offsetY + fontSize)],
+        [horizontal * offsetX, vertical * (offsetY + fontSize)],
+        [horizontal * offsetX, -vertical * (offsetY + fontSize)],
+        [0, vertical * (offsetY + 2 * fontSize)], [0, -vertical * (offsetY + 2 * fontSize)]
+      ]
+      for (const [dx, dy] of candidates) {
+        const edge = labelWidth / 2 + 8
+        const labelX = Math.max(edge, Math.min(width - edge, x + dx))
+        const labelY = y + dy
+        const box = { left: labelX - labelWidth / 2 - 4, right: labelX + labelWidth / 2 + 4,
+          top: labelY - fontSize / 2 - 2, bottom: labelY + fontSize / 2 + 2 }
+        if (box.left < 3 || box.right > width - 3 || box.top < 3 || box.bottom > height - 3) continue
+        if (placed.some(other => box.left < other.right && other.left < box.right &&
+          box.top < other.bottom && other.top < box.bottom)) continue
+        if (view.some(other => other.x + other.radius > box.left && other.x - other.radius < box.right &&
+          other.y + other.radius > box.top && other.y - other.radius < box.bottom)) continue
+        placed.push(box)
+        point.labelBox = box
+        const anchor = { x: Math.max(box.left, Math.min(box.right, x)), y: Math.max(box.top, Math.min(box.bottom, y)) }
+        const lead = Math.hypot(anchor.x - x, anchor.y - y)
+        if (node !== hub && lead > radius + 8) {
+          const start = { x: mix(x, anchor.x, (radius + 2) / lead), y: mix(y, anchor.y, (radius + 2) / lead) }
+          thread([start, anchor], silk, .6, .8)
+        }
+        ctx.strokeStyle = paper
+        ctx.lineWidth = 4
+        ctx.strokeText(label, labelX, labelY)
+        ctx.fillStyle = ink
+        ctx.fillText(label, labelX, labelY)
+        break
+      }
+    }
+
+    if (elapsed < 1) redraw()
+  }
+
+  function redraw() {
+    if (frame !== undefined) return
+    frame = requestAnimationFrame(now => {
+      frame = undefined
+      draw(now)
+    })
+  }
+
+  function hitTest(x, y) {
+    const label = view.find(point => {
+      const box = point.labelBox
+      return box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom
+    })
+    if (label) return label.node
+    const closest = view.map(point => ({ point, distance: Math.hypot(x - point.x, y - point.y) }))
+      .sort((a, b) => a.distance - b.distance)[0]
+    return closest?.distance <= 22 ? closest.point.node : undefined
+  }
+
+
+
+
+
+
+  canvas.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return
+    if (document.activeElement?.matches('input, select')) document.activeElement.blur()
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw, tilt }
+    canvas.setPointerCapture(event.pointerId)
+  })
+  canvas.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return
+    const dx = event.clientX - drag.x
+    const dy = event.clientY - drag.y
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return
+    drag.moved = true
+    yaw = wrapDegrees(drag.yaw / radians + dx * .55) * radians
+    tilt = wrapDegrees(drag.tilt - dy * .55)
+    $('orbit').value = Math.round(yaw / radians)
+    angle.value = Math.round(tilt)
+    redraw()
+  })
+  canvas.addEventListener('pointerup', event => {
+    if (drag?.id !== event.pointerId) return
+    if (!drag.moved) {
+      const box = canvas.getBoundingClientRect()
+      const node = hitTest(event.clientX - box.left, event.clientY - box.top)
+      if (node) select(node.id, true)
+    }
+    drag = undefined
+  })
+  canvas.addEventListener('pointercancel', () => { drag = undefined })
+  new ResizeObserver(redraw).observe(canvas)
+  motion.addEventListener('change', () => {
+    if (motion.matches) focusedAt = undefined
+    redraw()
+  })
+  adopt(data, 'hub')
+  syncButtons()
+})()
+
+  </script>
+</body>
+</html>
