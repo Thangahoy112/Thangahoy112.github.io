@@ -110,18 +110,18 @@ main:focus{outline:none}
 .hero h1{font-size:clamp(2.25rem,1.45rem + 3.4vw,3.5rem);font-weight:800}
 .hero .lede{color:var(--night-muted);font-size:clamp(1rem,.95rem + .3vw,1.1875rem)}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid #36574F;border-radius:99px;color:var(--night-accent);font-size:.875rem;font-weight:600}
-.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.4vw,16px);margin:0;padding:0;list-style:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);background:color-mix(in srgb,var(--pc) 14%,transparent);border-radius:99px;color:var(--night-ink);font-size:.8125rem;font-weight:600;white-space:nowrap}
+.pill .ic{color:var(--pc)}.pill-a{--pc:#E5A064}.pill-b{--pc:#D18AD1}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);margin:0;padding:0;list-style:none;align-items:start}
+.strip li{display:flex;flex-direction:column}
 .strip .ph{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:var(--night-2);border:2px solid var(--k);box-shadow:0 18px 40px rgb(0 0 0/.45)}
 .strip img,.strip video{width:100%;height:100%;object-fit:cover;display:block}
 .strip li:nth-child(1){--k:#E5A064}.strip li:nth-child(2){--k:#4A8BE8}.strip li:nth-child(3){--k:#10B981}
-.strip li:nth-child(1) .ph{transform:translateY(18px)}.strip li:nth-child(2) .ph{transform:translateY(8px)}
-.step{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:.875rem;color:var(--night-muted);line-height:1.4}
+.step{display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:10px;align-items:start;margin-top:14px;font-size:.875rem;color:var(--night-muted);line-height:1.4}
 .step .num{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--k);color:#0C1825;font:800 .8125rem var(--display);flex:none}
-.step b{display:block;color:var(--night-ink);font-family:var(--display);font-size:.9375rem}
+.step b{display:block;color:var(--night-ink);font-family:var(--display);font-size:.9375rem;line-height:26px}
 .live{position:absolute;top:10px;left:10px;background:#10B981;color:#0C1825;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:99px}
-@media(max-width:899.98px){.strip li .ph{transform:none!important}}
-@media(max-width:480px){.step{flex-direction:column;gap:4px}}
+@media(max-width:480px){.step{grid-template-columns:minmax(0,1fr);row-gap:6px}.step b{line-height:1.3}}
 </style>
 <section class="hero" aria-labelledby="lab-title">
   <div class="wrap">
@@ -131,8 +131,8 @@ main:focus{outline:none}
       <h1 id="lab-title">Learn AI with Thang</h1>
       <p class="lede">This is where I learn AI by making things. Each video starts as one still picture, turns into a quick test, and ends as a finished piece. It’s early work, and I’m sharing it as I go.</p>
       <div class="pills">
-        <span class="pill">Started December 2026</span>
-        <span class="pill"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>YouTube channel coming soon</span>
+        <span class="pill pill-a">Started December 2026</span>
+        <span class="pill pill-b"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>YouTube channel coming soon</span>
       </div>
     </div>
     <ol class="strip" aria-label="How a video comes together, in three steps">
@@ -155,13 +155,14 @@ main:focus{outline:none}
 .vid video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
 .kind{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:4px 12px 4px 8px;border-radius:99px;background:color-mix(in srgb,var(--k) 16%,transparent);color:var(--text);font-size:.8125rem;font-weight:650}
 .kind .ic{width:16px;height:16px;color:var(--k)}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.len{font-size:.8125rem;font-weight:500;color:var(--muted)}
+.row{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.len{font-size:.8125rem;font-weight:500;color:var(--muted)}
 .card dl{margin:0;display:grid;gap:10px;font-size:.9375rem}
 .card dt{display:flex;align-items:center;gap:6px;font-weight:650;font-size:.8125rem;color:var(--muted)}
 .card dt .ic{width:15px;height:15px;color:var(--k)}
 .card dd{margin:2px 0 0}
-.ab{display:flex;gap:6px;flex-wrap:wrap}
-.ab button{font:600 .875rem var(--body);min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer}
+@media(min-width:560px){.card h3{min-height:2.2em}}
+.ab{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:12px;border-top:1px solid var(--border)}.ab span{font-size:.8125rem;font-weight:650;color:var(--muted);margin-right:4px}
+.ab button{font:600 .875rem var(--body);min-width:44px;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer}
 .ab button[aria-pressed=true]{background:var(--action);border-color:var(--action);color:var(--on-action)}
 </style>
 <section class="section" id="work" aria-labelledby="work-title">
@@ -178,49 +179,50 @@ main:focus{outline:none}
 
       <li data-kind="video"><article class="card" aria-labelledby="t-storm">
         <div class="vid"><video id="storm" src="media/storm-crosswind.mp4" poster="media/poster-crosswind.jpg" controls playsinline preload="none" aria-label="Storm Prince video"></video></div>
-        <div class="ab" role="group" aria-label="Choose an ending">
-          <button type="button" aria-pressed="true" data-src="media/storm-crosswind.mp4" data-poster="media/poster-crosswind.jpg">Ending A</button>
-          <button type="button" aria-pressed="false" data-src="media/storm-soft-current.mp4" data-poster="media/poster-soft.jpg">Ending B</button>
-        </div>
-        <div class="row"><span class="kind"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>AI video</span><span class="len">20 seconds</span></div>
+        <div class="row"><span class="kind"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>AI video</span><span class="len">0:20</span></div>
         <h3 id="t-storm">Storm Prince</h3>
         <dl>
           <dt><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg>Made with</dt><dd>Claude and Canva. I made the character and the courtyard as still pictures first, then turned them into video.</dd>
-          <dt><svg class="ic" aria-hidden="true"><use href="#i-test"/></svg>What I tried</dt><dd>Keeping the same face in every shot, and rain that bends around his hand. I made two endings to compare.</dd>
-          <dt><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg>Next time</dt><dd>Show the rain bending sooner and bigger, so it’s easy to see on a phone.</dd>
+          <dt><svg class="ic" aria-hidden="true"><use href="#i-test"/></svg>What I tried</dt><dd>I kept the same face in every shot and made the rain bend around his hand. I also made two endings to compare.</dd>
+          <dt><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg>Next time</dt><dd>Show the rain bending sooner and bigger so it’s easy to see on a phone.</dd>
         </dl>
+        <div class="ab" role="group" aria-label="Choose an ending">
+          <span>Pick an ending:</span>
+          <button type="button" aria-pressed="true" data-src="media/storm-crosswind.mp4" data-poster="media/poster-crosswind.jpg">A</button>
+          <button type="button" aria-pressed="false" data-src="media/storm-soft-current.mp4" data-poster="media/poster-soft.jpg">B</button>
+        </div>
       </article></li>
 
       <li data-kind="avatar"><article class="card" aria-labelledby="t-mug">
         <div class="vid"><video src="media/broken-mug.mp4" poster="media/poster-mug.jpg" controls playsinline preload="none" aria-label="The Lesson of the Broken Mug video"></video></div>
-        <div class="row"><span class="kind"><svg class="ic" aria-hidden="true"><use href="#i-avatar"/></svg>AI avatar</span><span class="len">32 seconds</span></div>
+        <div class="row"><span class="kind"><svg class="ic" aria-hidden="true"><use href="#i-avatar"/></svg>AI avatar</span><span class="len">0:32</span></div>
         <h3 id="t-mug">The Lesson of the Broken Mug</h3>
         <dl>
           <dt><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg>Made with</dt><dd>HeyGen. I uploaded a photo and a voice recording, and it made a talking video with natural movement.</dd>
-          <dt><svg class="ic" aria-hidden="true"><use href="#i-test"/></svg>What I tried</dt><dd>Telling a short story with an AI avatar that looks at the camera and moves its hands naturally.</dd>
-          <dt><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg>Next time</dt><dd>Add a few shots of the mug and the story, so it’s not one camera angle the whole time.</dd>
+          <dt><svg class="ic" aria-hidden="true"><use href="#i-test"/></svg>What I tried</dt><dd>I told a short story with an AI avatar that looks at the camera and moves its hands naturally.</dd>
+          <dt><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg>Next time</dt><dd>Add a few close-ups of the mug so it isn’t one camera angle the whole time.</dd>
         </dl>
       </article></li>
 
       <li data-kind="code"><article class="card" aria-labelledby="t-remake">
         <div class="vid"><video src="media/remake-30s.mp4" poster="media/poster-remake.jpg" controls playsinline preload="none" aria-label="Claude Makes 3D Animated Videos"></video></div>
-        <div class="row"><span class="kind"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>Built with code</span><span class="len">26 seconds · Vietnamese</span></div>
+        <div class="row"><span class="kind"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>Built with code</span><span class="len">0:26 · Vietnamese</span></div>
         <h3 id="t-remake">Claude Makes 3D Animated Videos</h3>
         <dl>
-          <dt><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg>Made with</dt><dd>Claude Code and Codex. They built the 3D host, the moving screens and the captions in code, with an AI Vietnamese voice.</dd>
-          <dt><svg class="ic" aria-hidden="true"><use href="#i-test"/></svg>What I tried</dt><dd>Taking a short tech video I liked apart, then making my own version with the same kind of flow: hook, problem, demo, result.</dd>
+          <dt><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg>Made with</dt><dd>Claude Code and Codex built the 3D host, the moving screens and the captions in code. The voice is an AI Vietnamese voice.</dd>
+          <dt><svg class="ic" aria-hidden="true"><use href="#i-test"/></svg>What I tried</dt><dd>I took apart a short tech video I liked, then made my own version with the same flow: hook, problem, demo and result.</dd>
           <dt><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg>Next time</dt><dd>Record the real screen instead of a mock-up, and show captions as whole phrases.</dd>
         </dl>
       </article></li>
 
       <li data-kind="code"><article class="card" aria-labelledby="t-blend">
         <div class="vid"><video src="media/vietnamese-blend.mp4" poster="media/poster-blend.jpg" controls playsinline preload="none" aria-label="Claude Does It All"></video></div>
-        <div class="row"><span class="kind"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>Built with code</span><span class="len">41 seconds · Vietnamese</span></div>
+        <div class="row"><span class="kind"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>Built with code</span><span class="len">0:41 · Vietnamese</span></div>
         <h3 id="t-blend">Claude Does It All</h3>
         <dl>
-          <dt><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg>Made with</dt><dd>Claude Code and Codex for the 3D host, the moving graphics and the captions, with an AI Vietnamese voice.</dd>
-          <dt><svg class="ic" aria-hidden="true"><use href="#i-test"/></svg>What I tried</dt><dd>A longer video that walks through every step I took, and ends with an invite to follow along.</dd>
-          <dt><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg>Next time</dt><dd>Try a more natural voice, maybe my own, and match the captions to each spoken word.</dd>
+          <dt><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg>Made with</dt><dd>Claude Code and Codex built the 3D host, the moving graphics and the captions in code. The voice is an AI Vietnamese voice.</dd>
+          <dt><svg class="ic" aria-hidden="true"><use href="#i-test"/></svg>What I tried</dt><dd>I made a longer video that walks through each step I took and ends with an invitation to follow along.</dd>
+          <dt><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg>Next time</dt><dd>Try a more natural voice, maybe my own, and match the captions to every spoken word.</dd>
         </dl>
       </article></li>
 
@@ -242,20 +244,20 @@ main:focus{outline:none}
   <div class="wrap">
     <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-loop"/></svg>How I learn</p>
     <h2 id="method-title">Take it apart, then make my own.</h2>
-    <p class="lede">When I see a video I like, I don’t copy it. I study why it works, then use what I learned to make something new. I do it the same way every time, in five steps:</p>
+    <p class="lede">When I see a video I like, I don’t copy it. I study why it works, then use what I learned to make something new. I follow the same five steps every time.</p>
     <ol class="steps">
-      <li><div class="top"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span><span class="n">Step 1</span></div><b>Take it apart</b><p>How does it grab attention? How fast does it move? How do the words, voice and music work together?</p></li>
-      <li><div class="top"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-plan"/></svg></span><span class="n">Step 2</span></div><b>Make a plan</b><p>A script, a list of shots, the AI tools to use and what it will cost.</p></li>
-      <li><div class="top"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-build"/></svg></span><span class="n">Step 3</span></div><b>Start small</b><p>A 10-second test first. Only when it works do I make the full video.</p></li>
-      <li><div class="top"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-compare"/></svg></span><span class="n">Step 4</span></div><b>Compare</b><p>Mine next to the video that inspired it, scored on the opening, clarity, captions and voice.</p></li>
-      <li><div class="top"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-loop"/></svg></span><span class="n">Step 5</span></div><b>Improve</b><p>Fix the weakest part first, and write down the lesson for next time.</p></li>
+      <li><div class="top"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span><span class="n">Step 1</span></div><b>Take it apart</b><p>I look at how it grabs attention, how fast it moves, and how the words, voice and music fit together.</p></li>
+      <li><div class="top"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-plan"/></svg></span><span class="n">Step 2</span></div><b>Make a plan</b><p>I write a script, list the shots, and pick the AI tools and the budget.</p></li>
+      <li><div class="top"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-build"/></svg></span><span class="n">Step 3</span></div><b>Start small</b><p>I make a 10-second test first. Only when it works do I make the full video.</p></li>
+      <li><div class="top"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-compare"/></svg></span><span class="n">Step 4</span></div><b>Compare</b><p>I put my version next to the one that inspired it and score the opening, clarity, captions and voice.</p></li>
+      <li><div class="top"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-loop"/></svg></span><span class="n">Step 5</span></div><b>Improve</b><p>I fix the weakest part first and write down the lesson for next time.</p></li>
     </ol>
   </div>
 </section>
 
 <style>
 .cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:32px}
-.case{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:14px}
+.case{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--k);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:14px}
 .case .top{display:flex;align-items:center;gap:12px}
 .case .tag{font-size:.8125rem;font-weight:650;color:var(--muted)}
 .case ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:.9375rem}
@@ -268,14 +270,14 @@ main:focus{outline:none}
   <div class="wrap">
     <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>What I studied</p>
     <h2 id="cases-title">Three things I took apart.</h2>
-    <p class="lede">I learn the idea behind a video, never take its footage, characters, voice or music.</p>
+    <p class="lede">I learn from the idea behind each video. I never use its footage, characters, voice or music.</p>
     <div class="cases">
       <article class="case" data-kind="code">
         <div class="top"><span class="badge" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span><div><span class="tag">Short video</span><h3>A 3D tech explainer</h3></div></div>
         <ul>
           <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>The big promise shows up in the first second.</li>
           <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Proof fills the top of the screen while a host reacts below.</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Captions color the most important word.</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>The captions highlight the most important word in color.</li>
           <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>It ends with a clear reason to follow.</li>
         </ul>
         <p class="out"><b>What I made from it</b>The two “Built with code” videos above.</p>
@@ -285,7 +287,7 @@ main:focus{outline:none}
         <ul>
           <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Each post is one short clip, about 15 seconds, with no editing.</li>
           <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>It looks real because it’s filmed like a phone video, in everyday places.</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>The same face every time, from a set of reference pictures.</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>She has the same face every time, thanks to a set of reference pictures.</li>
           <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Each clip links to the clothes she’s wearing.</li>
         </ul>
         <p class="out"><b>What I’m making next</b>My own original AI character, moved with my own phone videos.</p>
@@ -295,10 +297,10 @@ main:focus{outline:none}
         <ul>
           <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Say the idea out loud and let Claude write the prompt.</li>
           <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Save characters and places so they look the same every time.</li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Make a cheap, low-quality test first, then the final version.</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Make a cheap, rough test first, then the final version.</li>
           <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Finish in a video editor with music and sound effects.</li>
         </ul>
-        <p class="out"><b>What I took from it</b>The picture → test → finished video steps I use now.</p>
+        <p class="out"><b>What I took from it</b>The three steps I use now: still picture, quick test, finished video.</p>
       </article>
     </div>
   </div>
@@ -321,11 +323,11 @@ main:focus{outline:none}
       <p class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg>Lessons</p>
       <h2>What I’ve learned so far.</h2>
       <ol class="lessons">
-        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>Always compare.</b><span>Putting my video next to the one that inspired it shows exactly what to fix.</span></div></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>Always compare.</b><span>Putting my video next to the one that inspired it shows me exactly what to fix.</span></div></li>
         <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>The first second matters most.</b><span>People scroll fast, often with the sound off.</span></div></li>
         <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>Show the real thing.</b><span>A real screen recording beats a made-up one.</span></div></li>
         <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>Check the voice early.</b><span>A 10-second voice test saves redoing a whole video.</span></div></li>
-        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>Make it my own.</b><span>Learn from the idea, but never reuse someone else’s characters, footage or music.</span></div></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>Make it my own.</b><span>I learn from the idea but never reuse someone else’s characters, footage or music.</span></div></li>
       </ol>
     </div>
     <div>
